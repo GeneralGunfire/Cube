@@ -1,0 +1,12 @@
+/* Motion polish layered on top of Vignette */
+:root{--ease:cubic-bezier(.22,1,.36,1)}
+html{background:#0c0c0c}
+body{animation:vg-in .7s var(--ease) both}
+@keyframes vg-in{from{opacity:0;transform:scale(.985);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+button,[role=button],label,summary,select,input[type=range],input[type=checkbox]{transition:background-color .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease),transform .2s var(--ease),box-shadow .25s var(--ease),opacity .25s var(--ease),filter .25s var(--ease)}
+button:not(:disabled):hover{filter:brightness(1.12)}
+button:not(:disabled):active{transform:scale(.96)}
+img{transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.hub-home{position:fixed;left:12px;bottom:12px;z-index:99999;padding:8px 14px;border-radius:99px;background:rgba(12,12,12,.8);color:#eee;font:500 13px/1 Inter,system-ui,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(8px);opacity:.55;transition:opacity .25s,transform .25s var(--ease)}
+.hub-home:hover{opacity:1;transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){body{animation:none}*{transition-duration:.01ms!important}}
