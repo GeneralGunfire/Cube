@@ -16,8 +16,7 @@ if (typeof window === 'undefined') {
     }).catch(() => fetch(r)));
   });
 } else if (!window.crossOriginIsolated && window.isSecureContext && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register(document.currentScript.src).then(reg => {
-    reg.addEventListener('updatefound', () => location.reload());
-    if (reg.active && !navigator.serviceWorker.controller) location.reload();
-  });
+  // reload once so the worker can add the headers; never again, so an open edit is not thrown away
+  const once = () => { try { if (sessionStorage.getItem('coi')) return; sessionStorage.setItem('coi', '1'); location.reload(); } catch (e) {} };
+  navigator.serviceWorker.register(document.currentScript.src).then(() => navigator.serviceWorker.ready).then(() => { if (!navigator.serviceWorker.controller) once(); }).catch(() => {});
 }

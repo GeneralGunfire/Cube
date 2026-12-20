@@ -3082,7 +3082,7 @@ async function openFiles(files) {
       if (GL && !first) img.src = fsrc ? fsrc.src : E.sourceFrom(src, w, h);
       if (GL && !first) setProxy(img); else { const c = smallCanvas(src, w, h, 320), x = c.getContext('2d', { willReadFrequently: true }); img.stats = computeStats(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); }
       img.hist = [{ label: 'Opened', P: cloneP(img.P), t: Date.now() }]; img.hi = 0;
-      await libAdd(img, f);
+      try { await libAdd(img, f); } catch (e) { console.warn(e); toast('Opened, but this browser could not save it to your library', 3600); }
       if (!first) { first = img; img.fresh = true; S.imgs.push(img); } else { if (img.bitmap && img.bitmap.close) img.bitmap.close(); img.bitmap = null; }
       n++;
       if (isRaw && dec.preview && !many) toast('Opened the camera\'s built-in preview of this RAW file: its sensor data could not be developed here', 4200);
@@ -8868,6 +8868,7 @@ function small2D() { if (!r2d) return null; const c = small2D.c || (small2D.c = 
 // Wiring and boot
 // ============================================================================
 function wire() {
+  if (matchMedia('(pointer: coarse)').matches) $('#file').accept = 'image/*';
   $('#b-open').onclick = () => $('#file').click();
   $('#file').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) openFiles(f); });
   appEl.querySelectorAll('#g-tools [data-tool]').forEach(b => { b.onclick = () => setTool(S.tool === b.dataset.tool ? 'view' : b.dataset.tool); });
@@ -8964,13 +8965,14 @@ function boot() {
   layout(); renderPresets();
   const ready = addSamples().then(n => { if (!n) addDemo('ridge', false); }, () => addDemo('ridge', false)).then(() => {
     const first = S.imgs.find(i => i.key === (isPhone() ? 'portrait' : 'skyline')) || S.imgs[0];
+    if (S.cur && S.cur.kind === 'user') { renderStrip(); $('#b-claude').hidden = false; syncClaudeUI(); return libBoot(); }
     selectImage(first); renderStrip();
     if (h && /^#r[0-9u]-/.test(h)) fromHash = applyCode(h, true);
     if (h && /^#p-/.test(h)) { importPresetCode(h); fromHash = true; }
     if (fromHash && !/^#p-/.test(h)) hint('Opened from a shared recipe', 4000);
     else if (S.cur && S.cur.kind === 'demo') startIntro();
     $('#b-claude').hidden = false; syncClaudeUI();
-    return libBoot().then(n => { if (!n && !S.lib.length && !store.get('inviteOff', false) && !fromHash && S.cur && (S.cur.kind === 'sample' || S.cur.kind === 'demo')) showInvite(); }, e => { console.warn(e); });
+    return libBoot().then(n => { if (!(S.cur && S.cur.kind === 'user') && !n && !S.lib.length && !store.get('inviteOff', false) && !fromHash && S.cur && (S.cur.kind === 'sample' || S.cur.kind === 'demo')) showInvite(); }, e => { console.warn(e); });
   });
   LIB.ready = ready;
   if (!GL) toast('This browser has no WebGL2: running the reduced canvas pipeline', 4200);
@@ -9022,5 +9024,4 @@ window.__app = {
 })();
 </script>
 
-<a class="hub-home" href="../">&larr; Hub</a>
 </body></html>

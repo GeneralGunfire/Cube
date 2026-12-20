@@ -13,7 +13,7 @@ export default defineConfig({
   plugins: [isolate()],
   build: {
     rollupOptions: {
-      input: { main: resolve(__dirname, 'index.html'), cube: resolve(__dirname, 'cube/index.html') }
+      input: { main: resolve(__dirname, 'index.html') }
     }
   }
 });
